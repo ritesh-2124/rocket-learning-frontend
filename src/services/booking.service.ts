@@ -10,3 +10,8 @@ export const getBookingById = (id: number) =>
 
 export const cancelBooking = (id: number, seatsBooked: number) =>
   api.post(`/bookings/cancel/${id}`, { seatsBooked });
+
+///user/bookings
+
+export const getUserBookings = () =>
+  api.get('/users/bookings');

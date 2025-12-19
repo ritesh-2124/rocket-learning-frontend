@@ -12,7 +12,13 @@ export default function LoginPage() {
   const login = async () => {
     try {
       const res = await loginUser({ email, password });
-      document.cookie = `token=${res.data.token}; path=/`;
+     const token = res.data.token;
+
+// For Next.js middleware
+document.cookie = `token=${token}; path=/`;
+
+// For API calls (Axios)
+localStorage.setItem('token', token);
 
       router.push('/flights');
     } catch {

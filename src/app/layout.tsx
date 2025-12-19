@@ -13,7 +13,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-zinc-50 text-black dark:bg-black dark:text-white">
+      <body suppressHydrationWarning className="bg-zinc-50 text-black dark:bg-black dark:text-white">
         {children}
       </body>
     </html>

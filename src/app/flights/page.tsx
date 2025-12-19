@@ -1,10 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { getFlights } from '@/services/flight.service';
 import Navbar from '@/components/Navbar';
 
 export default function FlightsPage() {
+  const router = useRouter();
+
   const [flights, setFlights] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -15,25 +18,36 @@ export default function FlightsPage() {
 
   const canSearch = source && destination && date;
 
-const searchFlights = async () => {
-  try {
-    setLoading(true);
-    const res = await getFlights({
-      source,
-      destination,
-      date,
-      pageSize: 5,
-    });
+  const searchFlights = async () => {
+    try {
+      setLoading(true);
+      const res = await getFlights({
+        source,
+        destination,
+        date,
+        pageSize: 5,
+      });
 
-    // ✅ FIXED HERE
-    setFlights(res.data.flights || []);
-  } catch (err) {
-    alert('Failed to fetch flights');
-  } finally {
-    setLoading(false);
-  }
-};
+      setFlights(res.data.flights || []);
+    } catch (err) {
+      alert('Failed to fetch flights');
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  const goToSeatSelection = (flight: any) => {
+    const query = new URLSearchParams({
+      airline: flight.airline,
+      flight_no: flight.flight_no,
+      source: flight.source,
+      destination: flight.destination,
+      date: flight.date,
+      price: String(flight.price),
+    }).toString();
+
+    router.push(`/flights/${flight.id}/seats?${query}`);
+  };
 
   return (
     <>
@@ -85,15 +99,23 @@ const searchFlights = async () => {
           )}
 
           {flights.map((f) => (
-            <div key={f.id} className="mb-3 rounded border p-4">
+            <div
+              key={f.id}
+              onClick={() => goToSeatSelection(f)}
+              className="mb-3 cursor-pointer rounded border p-4 transition hover:bg-gray-50 dark:hover:bg-zinc-800 dark:hover:text-white"
+            >
               <p className="font-semibold">
                 {f.airline} ({f.flight_no})
               </p>
               <p>
                 {f.source} → {f.destination}
               </p>
-              <p>Date: {f.date}</p>
+              <p>Date: {new Date(f.date).toDateString()}</p>
               <p className="font-bold">₹ {f.price}</p>
+
+              <p className="mt-2 text-sm text-blue-600">
+                Click to select seats →
+              </p>
             </div>
           ))}
         </div>
