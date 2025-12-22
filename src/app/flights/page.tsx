@@ -77,6 +77,8 @@ export default function FlightsPage() {
             className="border p-2"
             value={date}
             onChange={(e) => setDate(e.target.value)}
+            placeholder="Select date"
+            title="Select date"
           />
 
           <button
